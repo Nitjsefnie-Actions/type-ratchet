@@ -6,7 +6,6 @@
         "type_ratchet.py",
         "run.py",
         "push_records.py",
-        "scripts/ci",
         "tests"
     ],
     "exclude": [
