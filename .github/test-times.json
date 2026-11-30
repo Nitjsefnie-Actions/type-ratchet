@@ -3,36 +3,132 @@
   "cells": {
     "ubuntu-latest-py3.14": {
       "tests/test_action.py": [
-        93.41
+        93.41,
+        24.16
       ],
       "tests/test_install_block.py": [
-        12.47
+        12.47,
+        3.63
       ],
       "tests/test_push_records.py": [
-        226.91
+        226.91,
+        92.71
+      ],
+      "tests/test_readme_pin.py": [
+        0.71
       ],
       "tests/test_release_dispatch.py": [
-        1.88
+        1.88,
+        0.57
       ],
       "tests/test_type_ratchet.py": [
-        2.57
+        2.57,
+        0.91
       ]
     },
     "ubuntu-latest-py3.15": {
       "tests/test_action.py": [
-        67.26
+        67.26,
+        28.23
       ],
       "tests/test_install_block.py": [
-        15.05
+        15.05,
+        3.94
       ],
       "tests/test_push_records.py": [
-        284.89
+        284.89,
+        88.53
+      ],
+      "tests/test_readme_pin.py": [
+        0.82
       ],
       "tests/test_release_dispatch.py": [
-        2.75
+        2.75,
+        0.61
       ],
       "tests/test_type_ratchet.py": [
-        3.44
+        3.44,
+        0.97
+      ]
+    },
+    "macos-latest-py3.14": {
+      "tests/test_action.py": [
+        51.39
+      ],
+      "tests/test_install_block.py": [
+        6.62
+      ],
+      "tests/test_push_records.py": [
+        110.98
+      ],
+      "tests/test_readme_pin.py": [
+        0.98
+      ],
+      "tests/test_release_dispatch.py": [
+        0.64
+      ],
+      "tests/test_type_ratchet.py": [
+        0.88
+      ]
+    },
+    "macos-latest-py3.15": {
+      "tests/test_action.py": [
+        63.48
+      ],
+      "tests/test_install_block.py": [
+        5.12
+      ],
+      "tests/test_push_records.py": [
+        96.04
+      ],
+      "tests/test_readme_pin.py": [
+        1.73
+      ],
+      "tests/test_release_dispatch.py": [
+        1.35
+      ],
+      "tests/test_type_ratchet.py": [
+        0.9
+      ]
+    },
+    "windows-latest-py3.14": {
+      "tests/test_action.py": [
+        19.57
+      ],
+      "tests/test_install_block.py": [
+        0.06
+      ],
+      "tests/test_push_records.py": [
+        0.0
+      ],
+      "tests/test_readme_pin.py": [
+        0.0
+      ],
+      "tests/test_release_dispatch.py": [
+        1.87
+      ],
+      "tests/test_type_ratchet.py": [
+        2.55
+      ]
+    },
+    "windows-latest-py3.15": {
+      "tests/test_action.py": [
+        13.21
+      ],
+      "tests/test_install_block.py": [
+        0.05
+      ],
+      "tests/test_push_records.py": [
+        0.01
+      ],
+      "tests/test_readme_pin.py": [
+        0.0
+      ],
+      "tests/test_release_dispatch.py": [
+        1.32
+      ],
+      "tests/test_type_ratchet.py": [
+        2.43
       ]
     }
   }
