@@ -10,6 +10,7 @@
 !run.py
 !type_ratchet.py
 
+!.coveragerc
 !.pylintrc
 !pyright-baseline.json
 !pyrightconfig.json
