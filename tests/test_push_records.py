@@ -48,7 +48,8 @@ if verb == 'git-receive-pack' and os.environ.get('FAKE_SSH_MOVE_ON_PUSH'):
     sys.exit(255)
 sys.exit(subprocess.call(['git', verb.removeprefix('git-'), repo]))
 '''
-# Records whether each git call's environment carries the key, then runs git. A
+# Records whether each git call's environment carries the key, then runs git, or fails
+# the one call FAKE_GIT_FAIL names (its first two words) as git does. A
 # network call whose ssh program is not the fake never runs, so no test reaches a real host.
 FAKE_GIT = '''#!{python} -I
 import json, os, shlex, sys
@@ -60,6 +61,9 @@ if {{'fetch', 'push', 'ls-remote', 'clone'}} & set(sys.argv[1:4]) and 'github.co
     if not command or shlex.split(command)[0] != {ssh!r}:
         print('fake git: refusing a network call whose ssh is not the fake: ' + command, file=sys.stderr)
         sys.exit(97)
+if sys.argv[3:5] == json.loads(os.environ.get('FAKE_GIT_FAIL', 'null')):
+    print('fatal: injected git failure', file=sys.stderr)
+    sys.exit(128)
 os.execv({git!r}, ['git', *sys.argv[1:]])
 '''
 
@@ -295,6 +299,18 @@ def test_each_drop_passes_with_no_commit_and_no_push(remote, case):
     assert not {'commit-tree', 'push'} & set(git_verbs(repo))
     assert ssh_calls(repo, 'git-receive-pack') == []
     assert tip(origin) == before
+
+
+def test_a_failed_ancestry_read_fails_instead_of_dropping(remote):
+    repo, origin, sha = remote
+    moved = move(origin, repo.parent, records_only)
+    pushed = steps(push_run(repo, sha, FAKE_GIT_FAIL=json.dumps(['merge-base', '--is-ancestor'])))[
+        'Push the lowered baseline']
+    assert pushed.returncode == 1
+    assert 'reading main failed: fatal: injected git failure' in pushed.stderr
+    assert '::notice::' not in pushed.stdout
+    assert not {'commit-tree', 'push'} & set(git_verbs(repo))
+    assert tip(origin) == moved
 
 
 def test_a_merge_equal_to_the_tip_s_baseline_commits_nothing(remote):
