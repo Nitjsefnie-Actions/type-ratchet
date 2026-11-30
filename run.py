@@ -18,8 +18,9 @@ PIP = ('python', '-m', 'pip', 'install', '--require-hashes', '--only-binary=:all
 
 
 def project_input(value: str, root: Path) -> str:
-    if value and (value.startswith('-') or not (root / value).resolve().is_relative_to(root)
-                  or not (root / value).exists()):
+    # Padding is refused outright: Windows resolves a trailing space to the unpadded path.
+    if value and (value != value.strip() or value.startswith('-')
+                  or not (root / value).resolve().is_relative_to(root) or not (root / value).exists()):
         raise ValueError(f'input project must name a path inside the checkout, got {value!r}')
     return value
 

@@ -166,11 +166,13 @@ def test_inputs_reach_the_steps_only_through_env():
     assert ACTION['inputs']['push-key']['default'] == ''
 
 
-@pytest.mark.parametrize('value', ['-p', '--version', '../outside.json', '/etc', 'missing.json', ' '])
+@pytest.mark.parametrize('value', ['-p', '--version', '../outside.json', '/etc', 'missing.json', ' ', 'sub ', ' sub'])
 def test_an_invalid_project_names_the_input(consumer, value):
     repo, _, _ = consumer
-    # A dash path that exists would still read as an option.
+    # A dash path that exists would still read as an option; a padded one, even where it exists.
     (repo / '-p').mkdir()
+    for padded in ('sub ', ' sub'):
+        (repo / padded).mkdir(exist_ok=True)
     (repo / '--version').write_text('{}\n', encoding='utf-8')
     (repo.parent / 'outside.json').write_text('{}\n', encoding='utf-8')
     result = measure(repo, TYPE_RATCHET_PROJECT=value, GITHUB_EVENT_NAME='pull_request')
