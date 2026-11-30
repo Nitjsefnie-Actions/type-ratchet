@@ -73,10 +73,12 @@
     },
     "macos-latest-py3.15": {
       "tests/test_action.py": [
-        63.48
+        63.48,
+        47.09
       ],
       "tests/test_install_block.py": [
-        5.12
+        5.12,
+        6.89
       ],
       "tests/test_push_records.py": [
         96.04
@@ -93,7 +95,8 @@
     },
     "windows-latest-py3.14": {
       "tests/test_action.py": [
-        19.57
+        19.57,
+        14.43
       ],
       "tests/test_install_block.py": [
         0.06
@@ -113,7 +116,8 @@
     },
     "windows-latest-py3.15": {
       "tests/test_action.py": [
-        13.21
+        13.21,
+        18.37
       ],
       "tests/test_install_block.py": [
         0.05
