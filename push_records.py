@@ -143,8 +143,9 @@ def main() -> int:
             handle.write(key.strip() + '\n')
         hosts.write_text(''.join(f'github.com {host}\n' for host in HOST_KEYS))
         # GIT_SSH_COMMAND outranks any ambient ssh setting; ssh never sees the key text.
+        # The absolute path fixes the ssh this process's PATH finds, whatever a git child's PATH holds.
         ssh = {**os.environ, 'GIT_SSH_COMMAND': shlex.join([
-            'ssh', '-i', str(identity), '-o', 'IdentitiesOnly=yes',
+            shutil.which('ssh') or 'ssh', '-i', str(identity), '-o', 'IdentitiesOnly=yes',
             '-o', f'UserKnownHostsFile={hosts}', '-o', 'StrictHostKeyChecking=yes'])}
         try:
             open_probe(root, probe, sha)
