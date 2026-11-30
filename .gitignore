@@ -5,6 +5,7 @@
 !README.md
 !requirements-lint.txt
 !requirements-actionlint.txt
+!requirements-pip-audit.txt
 !requirements-zizmor.txt
 !.pylintrc
 !setup.cfg
@@ -18,6 +19,7 @@
 !.github/workflows/
 .github/workflows/*
 !.github/workflows/actionlint.yml
+!.github/workflows/audit.yml
 !.github/workflows/claim.yml
 !.github/workflows/codeql.yml
 !.github/workflows/lint.yml
