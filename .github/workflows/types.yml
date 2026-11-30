@@ -1,14 +1,16 @@
 name: types
 
-# This repository is the type ratchet, so it gates itself with the action
-# in this checkout (`uses: ./`), laid out as the README's install block:
-# pyright's error count is held to pyright-baseline.json, and a push to
-# the default branch that measures fewer errors commits the lowered
-# baseline with the main-push environment's deploy key.
+# This repository is the type ratchet, so it gates itself with its own
+# action, laid out as the README's install block: pyright's error count is
+# held to pyright-baseline.json, and a push to the default branch that
+# measures fewer errors commits the lowered baseline with the main-push
+# environment's deploy key.
 #
-# `./` runs the action as it stands in the tree under test, so a pull
-# request is checked by its own edit of the action; the README block pins
-# a released SHA instead.
+# `$/` (self-repository syntax) runs the action at the commit under test,
+# so a pull request is checked by its own edit of the action, and zizmor's
+# self-repository audit refuses the workspace-relative `./`, which loads
+# whatever the checkout holds. The README block pins a released SHA
+# instead.
 
 on:
   pull_request:
@@ -35,7 +37,7 @@ jobs:
         with:
           persist-credentials: false
       - if: github.event_name != 'push' || (github.ref_type == 'branch' && github.ref_name == github.event.repository.default_branch)
-        uses: ./
+        uses: $/
         with:
           project: ''
           push-key: ${{ secrets.MASTER_PUSH_DEPLOY_KEY }}
