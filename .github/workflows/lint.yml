@@ -16,8 +16,8 @@ name: lint
 #   no category enable to undo them, so a red build is always a finding
 #   about correctness, never about taste.
 #
-# All three tools are hash-pinned in requirements files Dependabot watches
-# for version bumps; a version inside a run: block is invisible to it.
+# All three tools are hash-pinned in requirements-lint.txt, which Dependabot
+# watches for version bumps; a version inside a run: block is invisible to it.
 # Every gate reads the tool's exit code: a perfect score can coexist with
 # a red exit.
 
@@ -64,14 +64,13 @@ jobs:
           --retries 8 --timeout 60 -r requirements-lint.txt
 
       - name: Install test dependencies
-        # Ruff, and the suites' imports, so pylint resolves them in tests/.
-        id: install_test
+        # PyYAML and pytest, so pylint resolves the suites' imports in tests/.
         run: >-
           python -m pip install --require-hashes --only-binary=:all:
           --retries 8 --timeout 60 -r requirements-test.txt
 
       - name: ruff
-        if: ${{ !cancelled() && steps.install_test.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.install_lint.outcome == 'success' }}
         run: python -m ruff check --select E9,F63,F7,F82 .
 
       - name: pycodestyle
