@@ -12,14 +12,11 @@
       ],
       "tests/test_push_records.py": [
         226.91,
-        92.71
+        92.71,
+        68.49
       ],
       "tests/test_readme_pin.py": [
         0.71
-      ],
-      "tests/test_release_dispatch.py": [
-        1.88,
-        0.57
       ],
       "tests/test_type_ratchet.py": [
         2.57,
@@ -42,10 +39,6 @@
       "tests/test_readme_pin.py": [
         0.82
       ],
-      "tests/test_release_dispatch.py": [
-        2.75,
-        0.61
-      ],
       "tests/test_type_ratchet.py": [
         3.44,
         0.97
@@ -63,9 +56,6 @@
       ],
       "tests/test_readme_pin.py": [
         0.98
-      ],
-      "tests/test_release_dispatch.py": [
-        0.64
       ],
       "tests/test_type_ratchet.py": [
         0.88
@@ -86,9 +76,6 @@
       "tests/test_readme_pin.py": [
         1.73
       ],
-      "tests/test_release_dispatch.py": [
-        1.35
-      ],
       "tests/test_type_ratchet.py": [
         0.9
       ]
@@ -106,9 +93,6 @@
       ],
       "tests/test_readme_pin.py": [
         0.0
-      ],
-      "tests/test_release_dispatch.py": [
-        1.87
       ],
       "tests/test_type_ratchet.py": [
         2.55
@@ -128,11 +112,9 @@
       "tests/test_readme_pin.py": [
         0.0
       ],
-      "tests/test_release_dispatch.py": [
-        1.32
-      ],
       "tests/test_type_ratchet.py": [
-        2.43
+        2.43,
+        7.51
       ]
     }
   }
