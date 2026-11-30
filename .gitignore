@@ -11,6 +11,8 @@
 !type_ratchet.py
 
 !.pylintrc
+!pyright-baseline.json
+!pyrightconfig.json
 !pytest.ini
 !setup.cfg
 !requirements-actionlint.txt
