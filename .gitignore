@@ -14,3 +14,10 @@
 .github/workflows/*
 !.github/workflows/claim.yml
 !.github/workflows/pr-gate.yml
+!type_ratchet.py
+!pytest.ini
+!requirements-test.txt
+!tests/
+tests/*
+!tests/__init__.py
+!tests/test_type_ratchet.py
