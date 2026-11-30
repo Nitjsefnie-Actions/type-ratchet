@@ -6,20 +6,29 @@
 # score line — is that gate's verdict.
 #
 # The list below turns off the style categories (C = convention,
-# R = refactor, I = information) wholesale, then names exactly one
-# error/warning message to admit anyway, because a real finding forced
-# it: a tree-wide run with it enabled (pylint 4.1.4, 2026-11-30)
-# reports nothing else. The E/W categories are never named in an `enable=`
-# afterwards — a later category-level enable re-enables every specific
-# message listed before it — so what stays off stays off. Inheriting a
-# longer list from another project would read as an audit trail while
-# suppressing nothing here; no entry below is dead.
+# R = refactor, I = information) wholesale, then names exactly three
+# error/warning messages to admit anyway, because a real finding forced
+# each one: a tree-wide run with all three enabled (pylint 4.1.4,
+# 2026-11-30) reports nothing else. The E/W categories are never named in
+# an `enable=` afterwards — a later category-level enable re-enables every
+# specific message listed before it — so what stays off stays off.
+# Inheriting a longer list from another project would read as an audit
+# trail while suppressing nothing here; no entry below is dead.
 
 [MESSAGES CONTROL]
 # protected-access — the suites reach into module internals
 #   deliberately; that is what lets them exercise a helper without
 #   standing up GitHub's API.
+#
+# redefined-outer-name — a pytest fixture is requested by naming it as a
+#   test's parameter, which shadows the fixture function of that name.
+#
+# unbalanced-tuple-unpacking — `[(_, result)] = run_action(...)` asserts
+#   that exactly one step ran; pylint infers the list's length from its
+#   empty initial value and reports every such unpacking.
 disable=C,
     R,
     I,
-    protected-access
+    protected-access,
+    redefined-outer-name,
+    unbalanced-tuple-unpacking
