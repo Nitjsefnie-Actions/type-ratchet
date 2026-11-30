@@ -69,10 +69,10 @@ def remote(consumer):
     return repo, origin, sha
 
 
-def push_run(repo, sha, key=KEY, **overrides):
+def push_run(repo, sha, key=KEY, inputs=None, **overrides):
     """The action on a main push whose pyright reports 1 error against the recorded 3."""
     tmp = repo.parent
-    return run_action(repo, sha, inputs={'push-key': key}, FAKE_SSH_LOG=str(tmp / 'ssh.log'),
+    return run_action(repo, sha, inputs={**(inputs or {}), 'push-key': key}, FAKE_SSH_LOG=str(tmp / 'ssh.log'),
                       FAKE_SSH_REPO=str(tmp / 'origin.git'), FAKE_GIT_LOG=str(tmp / 'git.log'), **overrides)
 
 
