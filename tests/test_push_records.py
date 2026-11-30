@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import shlex
 import shutil
 import subprocess
 import sys
@@ -47,12 +48,18 @@ if verb == 'git-receive-pack' and os.environ.get('FAKE_SSH_MOVE_ON_PUSH'):
     sys.exit(255)
 sys.exit(subprocess.call(['git', verb.removeprefix('git-'), repo]))
 '''
-# Records whether each git call's environment carries the key, then runs git.
+# Records whether each git call's environment carries the key, then runs git. A
+# network call whose ssh program is not the fake never runs, so no test reaches a real host.
 FAKE_GIT = '''#!{python} -I
-import json, os, sys
+import json, os, shlex, sys
+command = os.environ.get('GIT_SSH_COMMAND', '')
 with open(os.environ['FAKE_GIT_LOG'], 'a') as log:
-    log.write(json.dumps({{'args': sys.argv[1:],
+    log.write(json.dumps({{'args': sys.argv[1:], 'ssh': command,
                           'key_in_env': 'TYPE_RATCHET_PUSH_KEY' in os.environ}}) + '\\n')
+if {{'fetch', 'push', 'ls-remote', 'clone'}} & set(sys.argv[1:4]) and 'github.com' in ' '.join(sys.argv):
+    if not command or shlex.split(command)[0] != {ssh!r}:
+        print('fake git: refusing a network call whose ssh is not the fake: ' + command, file=sys.stderr)
+        sys.exit(97)
 os.execv({git!r}, ['git', *sys.argv[1:]])
 '''
 
@@ -64,7 +71,8 @@ def remote(consumer):
     ssh.write_text(FAKE_SSH.format(python=sys.executable), encoding='utf-8')
     ssh.chmod(0o755)
     fake = repo.parent / 'bin' / 'git'
-    fake.write_text(FAKE_GIT.format(python=sys.executable, git=shutil.which('git')), encoding='utf-8')
+    fake.write_text(FAKE_GIT.format(python=sys.executable, git=shutil.which('git'), ssh=str(ssh)),
+                    encoding='utf-8')
     fake.chmod(0o755)
     return repo, origin, sha
 
@@ -124,6 +132,17 @@ def test_the_key_reaches_only_the_gated_push_step():
     assert measuring['env']['TYPE_RATCHET_PUSH_KEY_SET'] == "${{ inputs.push-key != '' }}"
     leaked = [step for step in ACTION['runs']['steps'] if step not in pushing and 'inputs.push-key }}' in str(step)]
     assert not leaked
+
+
+def test_every_network_git_call_names_the_fake_ssh_by_absolute_path(remote):
+    repo, origin, sha = remote
+    pushed = steps(push_run(repo, sha))['Push the lowered baseline']
+    assert pushed.returncode == 0, pushed.stderr
+    calls = [json.loads(line) for line in (repo.parent / 'git.log').read_text().splitlines()]
+    network = [call for call in calls if call['args'][2:3] in (['fetch'], ['push'])]
+    assert [call['args'][2] for call in network] == ['fetch', 'push']
+    fake = str(repo.parent / 'bin' / 'ssh')
+    assert {shlex.split(call['ssh'])[0] for call in network} == {fake}
 
 
 def test_a_default_branch_push_commits_the_lowered_baseline_alone(remote):
