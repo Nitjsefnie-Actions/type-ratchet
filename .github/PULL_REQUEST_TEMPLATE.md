@@ -35,12 +35,15 @@ Fixes #
      and say why when a gate was skipped. Add boxes for any other gate you ran;
      at most one sentence per box. If nothing was run, say so and why. -->
 
-- [ ] Test suite (`python -m pytest`)
-- [ ] Python lint and types (ruff, pycodestyle, pylint, pyright ratchet)
-- [ ] Workflow and action lint (conflict markers, commit scopes, README pin, actionlint and zizmor)
-- [ ] Secret scan (gitleaks through secret-scan)
-- [ ] Dependency audit (pip-audit)
-- [ ] Comment share and size baseline (comment-ratchet, size-ratchet)
+- [ ] tests: the suite (`python -m pytest`) through test-ratchet, against the coverage floor
+- [ ] lint: freshness, ruff, pycodestyle and pylint
+- [ ] types: the pyright error-count ratchet
+- [ ] actionlint: conflict markers, commit scopes, README pin, actionlint and zizmor
+- [ ] secrets: gitleaks through secret-scan
+- [ ] audit: pip-audit over every requirements manifest
+- [ ] comment share and size baseline: comment-ratchet and size-ratchet
+- [ ] pr gate and pin test screen
+- [ ] codeql and scorecard (they run on push, schedule and dispatch, not on the pull request)
 - [ ] CI
 
 ## Bugs Discovered
