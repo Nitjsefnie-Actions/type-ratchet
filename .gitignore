@@ -21,3 +21,6 @@
 tests/*
 !tests/__init__.py
 !tests/test_type_ratchet.py
+!action.yml
+!run.py
+!tests/test_action.py
