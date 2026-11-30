@@ -263,7 +263,7 @@ def test_an_unparseable_report_fails_without_a_verdict(consumer, report, reason)
     result = measure(repo, GITHUB_EVENT_NAME='pull_request')
     assert result.returncode == 2
     assert 'type errors:' not in result.stdout
-    assert f'type_ratchet: ' in result.stderr and reason in result.stderr
+    assert 'type_ratchet: ' in result.stderr and reason in result.stderr
 
 
 @POSIX
@@ -367,15 +367,15 @@ def test_an_empty_push_key_fails_only_when_the_count_fell(consumer, default):
     git_log = repo.parent / 'git.log'
     results = run_action(repo, sha, default=default, GITHUB_REF=f'refs/heads/{default}',
                          STAND_IN_GIT_LOG=str(git_log))
-    [(name, result)] = results
+    [(_, result)] = results
     assert result.returncode == 1
     assert 'input push-key is empty' in result.stderr
     assert f'MASTER_PUSH_DEPLOY_KEY secret of the {default}-push environment' in result.stderr
     assert not git_log.exists()
     write_report(repo.parent, document(3))
     git(repo, 'checkout', '-q', '-f', sha)
-    [(name, result)] = run_action(repo, sha, default=default, GITHUB_REF=f'refs/heads/{default}',
-                                  STAND_IN_GIT_LOG=str(git_log))
+    [(_, result)] = run_action(repo, sha, default=default, GITHUB_REF=f'refs/heads/{default}',
+                               STAND_IN_GIT_LOG=str(git_log))
     assert result.returncode == 0, result.stderr
     assert not git_log.exists()
     assert git(origin, 'rev-parse', 'main') == sha
@@ -384,7 +384,7 @@ def test_an_empty_push_key_fails_only_when_the_count_fell(consumer, default):
 @POSIX
 def test_the_steps_resolve_input_defaults_from_metadata(consumer):
     repo, _, sha = consumer
-    [(name, result)] = run_action(repo, sha, GITHUB_EVENT_NAME='pull_request', GITHUB_REF='refs/pull/1/merge')
+    [(_, result)] = run_action(repo, sha, GITHUB_EVENT_NAME='pull_request', GITHUB_REF='refs/pull/1/merge')
     assert result.returncode == 0, result.stderr
     assert calls(repo, 'pyright')[0]['argv'] == ['--outputjson']
 
@@ -392,8 +392,8 @@ def test_the_steps_resolve_input_defaults_from_metadata(consumer):
 @POSIX
 def test_input_text_never_executes(consumer):
     repo, _, sha = consumer
-    [(name, result)] = run_action(repo, sha, inputs={'project': '$(touch owned)'},
-                                  GITHUB_EVENT_NAME='pull_request', GITHUB_REF='refs/pull/1/merge')
+    [(_, result)] = run_action(repo, sha, inputs={'project': '$(touch owned)'},
+                               GITHUB_EVENT_NAME='pull_request', GITHUB_REF='refs/pull/1/merge')
     assert result.returncode == 1 and 'input project' in result.stderr
     assert not (repo / 'owned').exists()
 

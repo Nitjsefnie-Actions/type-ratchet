@@ -7,8 +7,10 @@ from pathlib import Path
 import pytest
 import yaml
 
-from tests.test_action import ACTION, consumer
-from tests.test_push_records import BASELINE, KEY, LOWERED, POSIX, push_run, remote, show, ssh_calls, steps, tip
+# consumer and remote are fixtures pytest resolves by parameter name, so no code reads them.
+from tests.test_action import ACTION, consumer  # pylint: disable=unused-import
+from tests.test_push_records import BASELINE, KEY, LOWERED, POSIX, push_run, show, ssh_calls, steps, tip
+from tests.test_push_records import remote  # pylint: disable=unused-import
 
 ROOT = Path(__file__).resolve().parents[1]
 GATE = ("github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch' || "
