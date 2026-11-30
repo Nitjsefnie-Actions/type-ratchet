@@ -36,6 +36,7 @@ tests/*
 !tests/test_push_records.py
 !tests/test_install_block.py
 !.github/workflows/release-dispatch.yml
+!.github/workflows/scorecard.yml
 !.github/workflows/secrets.yml
 !.github/workflows/test-ratchet-comment.yml
 !.github/workflows/tests.yml
