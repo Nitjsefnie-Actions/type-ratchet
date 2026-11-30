@@ -1,0 +1,27 @@
+name: Type ratchet
+description: Gate the pyright error count against a committed baseline that only falls.
+inputs:
+  project:
+    description: Path pyright reads with --project, relative to the checkout root; empty runs pyright without it.
+    required: false
+    default: ''
+  push-key:
+    description: SSH write deploy key; a default-branch push commits the lowered baseline with it.
+    required: false
+    default: ''
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      with:
+        python-version: "3.15"
+    - name: Measure and apply the ratchet
+      id: ratchet
+      shell: bash
+      # Inputs are data: none becomes shell program text. -I keeps consumer
+      # modules and PYTHONPATH out of Python's import search path.
+      env:
+        TYPE_RATCHET_PROJECT: ${{ inputs.project }}
+        TYPE_RATCHET_PUSH_KEY_SET: ${{ inputs.push-key != '' }}
+        TYPE_RATCHET_DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+      run: python3 -I "$GITHUB_ACTION_PATH/run.py"
