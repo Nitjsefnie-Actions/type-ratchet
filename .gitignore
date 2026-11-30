@@ -32,6 +32,7 @@ tests/*
 !tests/test_push_records.py
 !tests/test_install_block.py
 !.github/workflows/release-dispatch.yml
+!.github/workflows/types.yml
 !scripts/
 scripts/*
 !scripts/ci/
