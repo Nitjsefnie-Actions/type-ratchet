@@ -130,9 +130,10 @@ def main() -> int:
         print(f'type-ratchet push failed: {", ".join(missing)} unset', file=sys.stderr)
         return 1
     key, branch, sha, repository, _ = (os.environ[name] for name in names)
+    key = key.replace('\r\n', '\n').strip()
     # No git call, push included, inherits the key; only ssh reads it, from a file.
     del os.environ['TYPE_RATCHET_PUSH_KEY']
-    if not KEY_SHAPE.fullmatch(key.strip()):
+    if not KEY_SHAPE.fullmatch(key):
         print('type-ratchet push failed: input push-key is not an SSH private key', file=sys.stderr)
         return 1
     remote = f'git@github.com:{repository}.git'
@@ -140,7 +141,7 @@ def main() -> int:
     try:
         identity, hosts, probe = scratch / 'key', scratch / 'known_hosts', scratch / 'probe'
         with os.fdopen(os.open(identity, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), 'w', newline='\n') as handle:
-            handle.write(key.strip() + '\n')
+            handle.write(key + '\n')
         hosts.write_text(''.join(f'github.com {host}\n' for host in HOST_KEYS), newline='\n')
         # GIT_SSH_COMMAND outranks any ambient ssh setting; ssh never sees the key text.
         # The absolute path fixes the ssh this process's PATH finds, whatever a git child's PATH holds.

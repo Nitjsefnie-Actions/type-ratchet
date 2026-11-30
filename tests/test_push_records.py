@@ -150,11 +150,13 @@ def test_every_network_git_call_names_the_fake_ssh_by_absolute_path(remote):
     assert {shlex.split(call['ssh'])[0] for call in network} == {fake}
 
 
-def test_a_default_branch_push_commits_the_lowered_baseline_alone(remote):
+# A key pasted with CRLF reaches ssh with LF, the form OpenSSH reads.
+@pytest.mark.parametrize('key', [KEY, KEY.replace('\n', '\r\n')], ids=['lf', 'crlf'])
+def test_a_default_branch_push_commits_the_lowered_baseline_alone(remote, key):
     repo, origin, sha = remote
     # A dirty working tree must not reach the records commit.
     (repo / 'x.py').write_text('edited\n', encoding='utf-8')
-    results = steps(push_run(repo, sha))
+    results = steps(push_run(repo, sha, key=key))
     pushed = results['Push the lowered baseline']
     assert pushed.returncode == 0, pushed.stderr
     new = tip(origin)
