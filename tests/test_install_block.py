@@ -133,7 +133,7 @@ def test_a_records_commit_s_push_run_cancels_no_earlier_commit_s_run():
     _, block = install_block()
 
     def group(github):
-        return re.sub(r'\$\{\{(.*?)\}\}', lambda found: evaluate(found[1], github), block['concurrency']['group'])
+        return re.sub(r'\$\{\{(.*?)\}\}', lambda found: str(evaluate(found[1], github)), block['concurrency']['group'])
     assert group(context('push', sha='a1')) == 'types-a1'
     assert group(context('push', sha='b2')) == 'types-b2'
     assert group(context('pull_request', ref_name='1/merge', sha='a1')) == \
@@ -157,7 +157,7 @@ def test_the_block_runs_as_written_against_a_consumer(remote, github, runs):
     assert evaluate(action_step['if'], github)
     # The secret reads empty unless the job bound the default branch's environment.
     secrets = {'${{ secrets.MASTER_PUSH_DEPLOY_KEY }}': KEY if evaluate(job['environment'], github) else ''}
-    inputs = {name: secrets.get(value, value) for name, value in action_step['with'].items()}
+    inputs = {name: secrets[value] if value in secrets else value for name, value in action_step['with'].items()}
     results = steps(push_run(repo, sha, key=inputs.pop('push-key'), inputs=inputs,
                              GITHUB_EVENT_NAME=github['github.event_name'], GITHUB_REF=github['github.ref']))
     measured = results['Measure and apply the ratchet']
