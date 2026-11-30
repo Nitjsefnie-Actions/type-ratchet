@@ -97,7 +97,7 @@ def main(argv=None):
                                              prefix='.type-ratchet-') as directory:
                 staged = Path(directory) / arguments.baseline.name
                 staged.write_text(json.dumps({'error_count': measured}, indent=2) + '\n',
-                                  encoding='utf-8')
+                                  encoding='utf-8', newline='\n')
                 staged.chmod(arguments.baseline.stat().st_mode)
                 staged.replace(arguments.baseline)
             return 0

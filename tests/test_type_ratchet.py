@@ -202,6 +202,21 @@ def test_tighten_cli_writes_strictly_lower_count(tmp_path):
     assert sorted(item.name for item in tmp_path.iterdir()) == ['baseline.json', 'report.json']
 
 
+def test_tighten_writes_lf_where_text_mode_writes_crlf(tmp_path, monkeypatch):
+    # Windows text mode turns each '\n' into '\r\n'; force that translation here.
+    real = Path.open
+
+    def windows_open(self, mode='r', buffering=-1, encoding=None, errors=None, newline=None):
+        text_default = 'b' not in mode and newline is None
+        return real(self, mode, buffering, encoding, errors, '\r\n' if text_default else newline)
+    monkeypatch.setattr(Path, 'open', windows_open)
+    path = tmp_path / 'baseline.json'
+    baseline(path, 3)
+    code, _ = invoke('--tighten', '--baseline', path, report=document(errors=1))
+    assert code == 0
+    assert path.read_bytes() == b'{\n  "error_count": 1\n}\n'
+
+
 def test_an_interrupted_tighten_leaves_the_baseline_intact(tmp_path, monkeypatch):
     path = tmp_path / 'baseline.json'
     baseline(path, 3)

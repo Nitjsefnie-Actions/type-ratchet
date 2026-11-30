@@ -49,7 +49,7 @@ def open_probe(root: Path, probe: Path, sha: str) -> None:
         return Path(text(root, 'rev-parse', '--path-format=absolute', '--git-path', name))
     probe.mkdir()
     git(probe, 'init', '-q', '--bare')
-    (probe / 'objects' / 'info' / 'alternates').write_text(f'{path("objects")}\n')
+    (probe / 'objects' / 'info' / 'alternates').write_text(f'{path("objects")}\n', newline='\n')
     if path('shallow').is_file():
         shutil.copyfile(path('shallow'), probe / 'shallow')
     # A ref at sha lets the fetch negotiate from it rather than take the tip's whole
@@ -139,9 +139,9 @@ def main() -> int:
     scratch = Path(tempfile.mkdtemp(dir=os.environ.get('RUNNER_TEMP')))
     try:
         identity, hosts, probe = scratch / 'key', scratch / 'known_hosts', scratch / 'probe'
-        with os.fdopen(os.open(identity, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), 'w') as handle:
+        with os.fdopen(os.open(identity, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), 'w', newline='\n') as handle:
             handle.write(key.strip() + '\n')
-        hosts.write_text(''.join(f'github.com {host}\n' for host in HOST_KEYS))
+        hosts.write_text(''.join(f'github.com {host}\n' for host in HOST_KEYS), newline='\n')
         # GIT_SSH_COMMAND outranks any ambient ssh setting; ssh never sees the key text.
         # The absolute path fixes the ssh this process's PATH finds, whatever a git child's PATH holds.
         ssh = {**os.environ, 'GIT_SSH_COMMAND': shlex.join([
