@@ -1,4 +1,4 @@
-# The suites measure the action and scripts/ci; they are not measured
+# The suites measure the action; they are not measured
 # themselves, so tests.yml's `source: .` reports only the shipped code.
 [run]
 omit = tests/*

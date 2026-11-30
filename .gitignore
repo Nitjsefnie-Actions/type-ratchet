@@ -51,12 +51,6 @@
 !.github/workflows/tests.yml
 !.github/workflows/types.yml
 
-!scripts/
-scripts/*
-!scripts/ci/
-scripts/ci/*
-!scripts/ci/release_dispatch.py
-
 !tests/
 tests/*
 !tests/__init__.py
@@ -64,5 +58,4 @@ tests/*
 !tests/test_install_block.py
 !tests/test_push_records.py
 !tests/test_readme_pin.py
-!tests/test_release_dispatch.py
 !tests/test_type_ratchet.py

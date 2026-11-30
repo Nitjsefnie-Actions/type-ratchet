@@ -68,7 +68,7 @@ jobs:
           # The cell .github/ci-thresholds.json records.
           cell: ${{ matrix.os }}-py${{ matrix.python }}
           shard: ${{ matrix.shard }}
-          # The root modules and scripts/ci; .coveragerc omits tests/.
+          # The root modules; .coveragerc omits tests/.
           source: .
 
   report:
