@@ -19,6 +19,7 @@
 .github/workflows/*
 !.github/workflows/actionlint.yml
 !.github/workflows/claim.yml
+!.github/workflows/codeql.yml
 !.github/workflows/lint.yml
 !.github/workflows/pr-gate.yml
 !type_ratchet.py
