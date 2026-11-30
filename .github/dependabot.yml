@@ -25,3 +25,17 @@ updates:
         applies-to: security-updates
         patterns:
           - "*"
+
+  # Every requirements*.txt manifest sits at the repository root, so one
+  # entry covers them all.
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: weekly
+      day: wednesday
+      time: "04:30"
+      timezone: Etc/UTC
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: build
+      include: scope
