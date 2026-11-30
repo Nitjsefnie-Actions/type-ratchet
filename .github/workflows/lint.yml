@@ -1,0 +1,88 @@
+name: lint
+
+# The defect linters over every tracked Python file. `ruff check --select
+# E9,F63,F7,F82` (syntax errors, invalid comparisons, misplaced statements,
+# undefined names) covers only those classes, so the other two answer what
+# it cannot:
+#
+#   pycodestyle — is this Python CONVENTIONAL? PEP 8's compile-time rules:
+#   indentation, whitespace, blank lines, trailing whitespace, imports on
+#   their own line. Its exit code is the verdict, never its score.
+#
+#   pylint — where are the DEFECTS? Unused imports/variables, undefined
+#   names, dangerous defaults, redefined names, bare excepts. The checked
+#   in .pylintrc turns the style categories off (disable=C, R, I) and
+#   names exactly the error/warning messages a real finding forced, with
+#   no category enable to undo them, so a red build is always a finding
+#   about correctness, never about taste.
+#
+# All three tools are hash-pinned in requirements files Dependabot watches
+# for version bumps; a version inside a run: block is invisible to it.
+# Every gate reads the tool's exit code: a perfect score can coexist with
+# a red exit.
+
+on:
+  push:
+    # Default branch only: a pull-request head already gets one run from
+    # the `pull_request` event below, and an unfiltered `push` schedules
+    # the same commit a second time under a different ref, which the
+    # `concurrency` group cannot collapse.
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lint-${{ github.event_name == 'push' && github.sha || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    # One job: `lint` is a required context, so splitting it would strand merges.
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # In this job, not a new one: `lint` is a required context already.
+      - if: github.event_name == 'pull_request' || github.ref_name == github.event.repository.default_branch
+        uses: Nitjsefnie-Actions/freshness@5edc2a45ff894cf49c5cc8d293bbae0af33507d4 # v1.0.0
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.15"
+
+      - name: Install lint toolchain
+        id: install_lint
+        run: >-
+          python -m pip install --require-hashes --only-binary=:all:
+          --retries 8 --timeout 60 -r requirements-lint.txt
+
+      - name: Install test dependencies
+        # Ruff, and the suites' imports, so pylint resolves them in tests/.
+        id: install_test
+        run: >-
+          python -m pip install --require-hashes --only-binary=:all:
+          --retries 8 --timeout 60 -r requirements-test.txt
+
+      - name: ruff
+        if: ${{ !cancelled() && steps.install_test.outcome == 'success' }}
+        run: python -m ruff check --select E9,F63,F7,F82 .
+
+      - name: pycodestyle
+        # `git ls-files` so the gates measure exactly the tracked Python.
+        if: ${{ !cancelled() && steps.install_lint.outcome == 'success' }}
+        run: git ls-files "*.py" | xargs python -m pycodestyle
+
+      - name: pylint
+        # Runs even when an earlier linter is red, so one push reports every
+        # gate — the pattern actionlint.yml uses for actionlint/zizmor.
+        # Not when the install itself failed, which would report a tool
+        # bug as a clean audit.
+        if: ${{ !cancelled() && steps.install_lint.outcome == 'success' }}
+        run: git ls-files "*.py" | xargs pylint --rcfile=.pylintrc

@@ -3,6 +3,9 @@
 !LICENSE
 !CODE_OF_CONDUCT.md
 !README.md
+!requirements-lint.txt
+!.pylintrc
+!setup.cfg
 !.github/
 .github/*
 !.github/PULL_REQUEST_TEMPLATE.md
@@ -13,6 +16,7 @@
 !.github/workflows/
 .github/workflows/*
 !.github/workflows/claim.yml
+!.github/workflows/lint.yml
 !.github/workflows/pr-gate.yml
 !type_ratchet.py
 !pytest.ini
