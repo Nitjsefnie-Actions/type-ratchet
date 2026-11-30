@@ -87,7 +87,7 @@ the event.
 | Input | Default | Meaning |
 | --- | --- | --- |
 | `project` | `''` | Path pyright reads with `--project`, relative to the checkout root. Empty runs pyright without it. A path that does not exist, resolves outside the checkout, or starts with `-` fails. |
-| `push-key` | `''` | SSH write deploy key a default-branch push commits the lowered baseline with; empty pushes nothing. A value that is not an SSH private key fails the run when the push step reads it. |
+| `push-key` | `''` | SSH write deploy key a default-branch push commits the lowered baseline with. Empty pushes nothing, and a default-branch push whose count fell then fails (see [Without a key](#without-a-key)). A value that is not an SSH private key fails the run when the push step reads it. |
 
 Invalid inputs fail the run and name the input. Inputs reach the action through
 environment variables. They are never interpolated into shell programs.
