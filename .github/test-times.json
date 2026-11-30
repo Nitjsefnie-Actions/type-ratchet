@@ -1,0 +1,39 @@
+{
+  "schema_version": 2,
+  "cells": {
+    "ubuntu-latest-py3.14": {
+      "tests/test_action.py": [
+        93.41
+      ],
+      "tests/test_install_block.py": [
+        12.47
+      ],
+      "tests/test_push_records.py": [
+        226.91
+      ],
+      "tests/test_release_dispatch.py": [
+        1.88
+      ],
+      "tests/test_type_ratchet.py": [
+        2.57
+      ]
+    },
+    "ubuntu-latest-py3.15": {
+      "tests/test_action.py": [
+        67.26
+      ],
+      "tests/test_install_block.py": [
+        15.05
+      ],
+      "tests/test_push_records.py": [
+        284.89
+      ],
+      "tests/test_release_dispatch.py": [
+        2.75
+      ],
+      "tests/test_type_ratchet.py": [
+        3.44
+      ]
+    }
+  }
+}
