@@ -1,0 +1,27 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: wednesday
+      time: "04:30"
+      timezone: Etc/UTC
+    open-pull-requests-limit: 5
+    # Dependabot writes its own commit messages, so the Conventional Commits
+    # convention only holds for them if it is configured here; `include: scope`
+    # appends `(deps)`, giving `ci(deps): bump ...`.
+    commit-message:
+      prefix: ci
+      include: scope
+    # One pull request per update kind; security updates get a group of their
+    # own because a group covers version updates only unless it names
+    # `applies-to`.
+    groups:
+      github-actions:
+        patterns:
+          - "*"
+      github-actions-security:
+        applies-to: security-updates
+        patterns:
+          - "*"
