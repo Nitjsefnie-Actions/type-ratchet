@@ -41,7 +41,7 @@ jobs:
         with:
           persist-credentials: false
       - if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref_type == 'branch' && github.ref_name == github.event.repository.default_branch)
-        uses: Nitjsefnie-Actions/type-ratchet@<sha> # vX.Y.Z
+        uses: Nitjsefnie-Actions/type-ratchet@b3dc898e6eb7b4ffafb1a8e1fcbd148443d17988 # v1.0.0
         with:
           project: ''
           push-key: ${{ secrets.MASTER_PUSH_DEPLOY_KEY }}
