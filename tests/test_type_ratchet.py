@@ -131,6 +131,8 @@ def test_malformed_baselines_name_the_file(tmp_path):
     path = tmp_path / 'baseline.json'
     for content, reason in (('{bad', f'{path} is not valid JSON: '),
                             ('[]', f'{path} must be a JSON object with "error_count"'),
+                            ('["error_count"]', f'{path} must be a JSON object with "error_count"'),
+                            ('"error_count"', f'{path} must be a JSON object with "error_count"'),
                             ('{"other": 1}', f'{path} must be a JSON object with "error_count"')):
         path.write_text(content, encoding='utf-8')
         with contextlib.redirect_stderr(io.StringIO()) as error:
@@ -254,6 +256,10 @@ def test_tighten_refuses_malformed_or_incomplete_reports_without_writes(tmp_path
               '"generalDiagnostics" is not a list')]
     for bad_count in (True, -1, '0', None, 1):
         cases.append(({'generalDiagnostics': [], 'summary': {'errorCount': bad_count}}, mismatched))
+    # Equal to one measured error, yet not an integer.
+    for bad_count in (True, 1.0):
+        cases.append(({'generalDiagnostics': [{'severity': 'error'}], 'summary': {'errorCount': bad_count}},
+                      mismatched))
     for value in (None, 'fatal'):
         cases.append(({'generalDiagnostics': [{'severity': value}],
                        'summary': {'errorCount': 0}}, severity))
