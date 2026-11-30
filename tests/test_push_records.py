@@ -21,7 +21,7 @@ BASELINE = 'pyright-baseline.json'
 LOWERED = b'{\n  "error_count": 1\n}\n'
 # Logs each call, then serves git@github.com:owner/consumer.git from the bare
 # origin. FAKE_SSH_REFUSE_READ refuses reads always or after the first push;
-# FAKE_SSH_MOVE_ON_PUSH moves main and refuses the push, as a racing push would.
+# FAKE_SSH_MOVE_ON_PUSH moves main first, as a racing push would; git then judges the refspec.
 FAKE_SSH = '''#!{python} -I
 import json, os, shlex, stat, subprocess, sys
 args = sys.argv[1:]
@@ -47,7 +47,6 @@ if verb == 'git-receive-pack' and os.environ.get('FAKE_SSH_MOVE_ON_PUSH'):
                                *command], check=True, capture_output=True, text=True).stdout.strip()
     moved = run('commit-tree', run('rev-parse', 'main^{{tree}}'), '-p', 'main', '-m', 'a newer push')
     run('update-ref', 'refs/heads/main', moved)
-    sys.exit(255)
 sys.exit(subprocess.call(['git', verb.removeprefix('git-'), repo]))
 '''
 # Records whether each git call's environment carries the key, then runs git, or fails
