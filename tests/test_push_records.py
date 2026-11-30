@@ -10,7 +10,9 @@ import sys
 import pytest
 
 import push_records
-from tests.test_action import ACTION, POSIX, consumer, document, git, write_report, run_action
+from tests.test_action import ACTION, POSIX, document, git, write_report, run_action
+# consumer is a fixture pytest resolves by parameter name, so no code reads the import.
+from tests.test_action import consumer  # pylint: disable=unused-import
 
 pytestmark = POSIX
 KEY = '-----BEGIN OPENSSH PRIVATE KEY-----\nAAAAtestkey\n-----END OPENSSH PRIVATE KEY-----\n'
@@ -139,7 +141,7 @@ def test_the_key_reaches_only_the_gated_push_step():
 
 
 def test_every_network_git_call_names_the_fake_ssh_by_absolute_path(remote):
-    repo, origin, sha = remote
+    repo, _, sha = remote
     pushed = steps(push_run(repo, sha))['Push the lowered baseline']
     assert pushed.returncode == 0, pushed.stderr
     calls = [json.loads(line) for line in (repo.parent / 'git.log').read_text().splitlines()]
