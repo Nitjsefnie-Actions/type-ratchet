@@ -71,7 +71,8 @@
         6.89
       ],
       "tests/test_push_records.py": [
-        96.04
+        96.04,
+        136.69
       ],
       "tests/test_readme_pin.py": [
         1.73
@@ -83,7 +84,8 @@
     "windows-latest-py3.14": {
       "tests/test_action.py": [
         19.57,
-        14.43
+        14.43,
+        25.19
       ],
       "tests/test_install_block.py": [
         0.06
@@ -101,7 +103,8 @@
     "windows-latest-py3.15": {
       "tests/test_action.py": [
         13.21,
-        18.37
+        18.37,
+        23.05
       ],
       "tests/test_install_block.py": [
         0.05
