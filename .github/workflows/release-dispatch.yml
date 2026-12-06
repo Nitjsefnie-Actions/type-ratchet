@@ -33,7 +33,6 @@ jobs:
         uses: Nitjsefnie-Actions/release-dispatch/verify@80713867f10407a286058bca5eaf30a7e521fff2 # v1.0.0
         with:
           version: ${{ inputs.version }}
-          allow-first-release: 'true'
 
   publish:
     needs: verify

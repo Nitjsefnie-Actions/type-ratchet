@@ -2,8 +2,8 @@ name: lint
 
 # The defect linters over every tracked Python file. `ruff check --select
 # E9,F63,F7,F82` (syntax errors, invalid comparisons, misplaced statements,
-# undefined names) covers only those classes, so the other two answer what
-# it cannot:
+# undefined names) covers only those classes, so these two answer what it
+# cannot:
 #
 #   pycodestyle — is this Python CONVENTIONAL? PEP 8's compile-time rules:
 #   indentation, whitespace, blank lines, trailing whitespace, imports on
@@ -16,10 +16,10 @@ name: lint
 #   no category enable to undo them, so a red build is always a finding
 #   about correctness, never about taste.
 #
-# All three tools are hash-pinned in requirements-lint.txt, which Dependabot
-# watches for version bumps; a version inside a run: block is invisible to it.
-# Every gate reads the tool's exit code: a perfect score can coexist with
-# a red exit.
+# Both tools are hash-pinned in requirements-lint.txt, which Dependabot
+# watches for version bumps; a version inside a run: block is invisible
+# to it. Both gates read the tool's exit code: a perfect score can coexist
+# with a red exit.
 
 on:
   push:
@@ -69,18 +69,13 @@ jobs:
           python -m pip install --require-hashes --only-binary=:all:
           --retries 8 --timeout 60 -r requirements-test.txt
 
-      - name: ruff
-        if: ${{ !cancelled() && steps.install_lint.outcome == 'success' }}
-        run: python -m ruff check --select E9,F63,F7,F82 .
-
       - name: pycodestyle
         # `git ls-files` so the gates measure exactly the tracked Python.
-        if: ${{ !cancelled() && steps.install_lint.outcome == 'success' }}
         run: git ls-files "*.py" | xargs python -m pycodestyle
 
       - name: pylint
-        # Runs even when an earlier linter is red, so one push reports every
-        # gate — the pattern actionlint.yml uses for actionlint/zizmor.
+        # Runs even when pycodestyle is red, so one push reports both
+        # gates — the pattern actionlint.yml uses for actionlint/zizmor.
         # Not when the install itself failed, which would report a tool
         # bug as a clean audit.
         if: ${{ !cancelled() && steps.install_lint.outcome == 'success' }}

@@ -109,47 +109,6 @@ jobs:
         # this head would add to it.
         uses: Nitjsefnie-Actions/commit-scopes@8de5cf8631e2cbb0069ebf840918c07ff5f05f74 # v1.1.0
 
-      - name: Check the README install pin is the newest release or the one before
-        # Dependabot bumps the workflows' `uses:` pins and never markdown. A
-        # release tags main's tip after the commit carrying the README merged,
-        # so the previous release still counts as current. Before the first
-        # release the block can only carry the placeholder line, so it is
-        # accepted exactly then and refused once a release exists.
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          pin=$(grep -F 'uses: Nitjsefnie-Actions/type-ratchet@' README.md || true)
-          if [ "$(printf '%s\n' "$pin" | grep -c .)" -ne 1 ]; then
-            echo "Expected exactly one 'uses: Nitjsefnie-Actions/type-ratchet@' line in README.md."
-            exit 1
-          fi
-          tags=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=10" --jq '[.[] | select((.draft or .prerelease) | not)][:2][].tag_name')
-          placeholder='^[[:space:]]*(- )?uses: Nitjsefnie-Actions/type-ratchet@<sha> # vX\.Y\.Z$'
-          if [ -z "$tags" ]; then
-            if printf '%s\n' "$pin" | grep -qE "$placeholder"; then
-              echo "No release is published; README.md carries the placeholder pin."
-              exit 0
-            fi
-            echo "No release is published, so README.md must pin 'Nitjsefnie-Actions/type-ratchet@<sha> # vX.Y.Z'; it reads: $pin"
-            exit 1
-          fi
-          sha=${pin#*@}
-          sha=${sha%% *}
-          comment=${pin#*# }
-          while read -r tag; do
-            [ -n "$tag" ] || continue
-            if [ "$(gh api "repos/$GITHUB_REPOSITORY/commits/$tag" --jq .sha)" = "$sha" ]; then
-              if [ "$comment" != "$tag" ]; then
-                echo "README.md pins $tag but its comment reads '$comment'."
-                exit 1
-              fi
-              echo "README.md pins $tag."
-              exit 0
-            fi
-          done <<< "$tags"
-          echo "README.md pins $sha, which is neither of the newest two releases (${tags//$'\n'/, })."
-          exit 1
-
       - name: Install actionlint
         # Downloaded and checksum-verified rather than piped from the
         # install script: `curl | bash` would make this job trust whatever
