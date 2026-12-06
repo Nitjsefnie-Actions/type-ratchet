@@ -43,6 +43,7 @@
 !.github/workflows/lint.yml
 !.github/workflows/pin-guard.yml
 !.github/workflows/pr-gate.yml
+!.github/workflows/readme-pin.yml
 !.github/workflows/release-dispatch.yml
 !.github/workflows/scorecard.yml
 !.github/workflows/secrets.yml
@@ -57,5 +58,4 @@ tests/*
 !tests/test_action.py
 !tests/test_install_block.py
 !tests/test_push_records.py
-!tests/test_readme_pin.py
 !tests/test_type_ratchet.py
