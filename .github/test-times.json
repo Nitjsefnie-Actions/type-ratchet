@@ -40,7 +40,8 @@
     },
     "macos-latest-py3.14": {
       "tests/test_action.py": [
-        51.39
+        51.39,
+        28.81
       ],
       "tests/test_install_block.py": [
         6.62,
