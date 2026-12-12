@@ -60,7 +60,8 @@ def commit(repo, message):
 
 @pytest.fixture
 def consumer(tmp_path):
-    """Detached checkout recording 3 errors, a bare origin, and stand-in tools; pyright reports 1 error until a test writes another report."""
+    """Detached checkout recording 3 errors, a bare origin, and stand-in tools; pyright reports 1 error until a test
+    writes another report."""
     origin = tmp_path / 'origin.git'
     subprocess.run(['git', 'init', '-q', '--bare', '-b', 'main', str(origin)], check=True)
     repo = tmp_path / 'checkout'
