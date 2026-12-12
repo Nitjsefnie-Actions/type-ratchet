@@ -14,9 +14,7 @@ updates:
     commit-message:
       prefix: ci
       include: scope
-    # One pull request per update kind; security updates get a group of their
-    # own because a group covers version updates only unless it names
-    # `applies-to`.
+    # Security updates need their own group: a group covers version updates only unless it names `applies-to`.
     groups:
       github-actions:
         patterns:
@@ -26,8 +24,7 @@ updates:
         patterns:
           - "*"
 
-  # Every requirements*.txt manifest sits at the repository root, so one
-  # entry covers them all.
+  # One entry covers every root requirements*.txt.
   - package-ecosystem: pip
     directory: /
     schedule:

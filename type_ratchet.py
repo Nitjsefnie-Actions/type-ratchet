@@ -1,23 +1,5 @@
 #!/usr/bin/env python3
-"""Gate pyright's whole-tree type-error count against the committed baseline.
-
-Reads a pyright ``--outputjson`` document (path argument or stdin), counts
-diagnostics with severity ``error``, and compares the count against
-``pyright-baseline.json`` in the current working directory, the consumer's
-checkout root. Exit 1 only when the measured count exceeds the recorded one;
-equal or fewer exits 0, so the count may fall freely and rises only through a
-deliberate baseline edit. Unparseable or malformed input is a broken gate,
-not an over-baseline failure: it exits 2 with the reason on stderr.
-
-    pyright --outputjson > report.json
-    python3 type_ratchet.py report.json
-    # type errors: 48 measured, 48 recorded: within baseline
-
-With --tighten, a complete report whose error count is strictly lower
-atomically lowers the baseline: exit 0 changed, 3 unchanged, 2 invalid.
-The default gate behavior above is unchanged. Never raise the baseline
-to admit a new error.
-"""
+"""Gate pyright's error count against pyright-baseline.json: exit 1 over, 2 invalid input; --tighten exits 0 lowered, 3 unchanged."""
 import argparse
 import json
 import sys
@@ -29,7 +11,6 @@ BASELINE = Path('pyright-baseline.json')
 
 
 def count_errors(document):
-    """Count error-severity diagnostics; an absent key counts as none."""
     if not isinstance(document, dict):
         raise ValueError('the report is not a JSON object')
     diagnostics = document.get('generalDiagnostics', [])
@@ -44,7 +25,6 @@ def count_errors(document):
 
 
 def load_baseline(path):
-    """Return the recorded error count, refusing any malformed baseline."""
     try:
         data = json.loads(path.read_text(encoding='utf-8'))
     except json.JSONDecodeError as error:
@@ -91,8 +71,7 @@ def main(argv=None):
                 raise ValueError('tightening requires a valid severity on every diagnostic')
             if measured >= recorded:
                 return 3
-            # Replace only after the complete lower record has been written;
-            # an interrupted write leaves the original baseline intact.
+            # Replace only after the full record is written, so an interrupted write leaves the baseline intact.
             with tempfile.TemporaryDirectory(dir=arguments.baseline.parent,
                                              prefix='.type-ratchet-') as directory:
                 staged = Path(directory) / arguments.baseline.name

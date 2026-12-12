@@ -29,13 +29,8 @@ name: actionlint
 
 on:
   push:
-    # Default branch only: a pull-request head already gets one run from
-    # the `pull_request` event below, and an unfiltered `push` schedules
-    # the same commit a second time under a different ref, which the
-    # `concurrency` group cannot collapse.
-    # Deliberately unfiltered by path: a conflict marker committed into
-    # README.md must not reach main without this job's tree-wide
-    # merge-marker scan — the step below keeps that push checked.
+    # Default branch only: a pull-request head already runs on the `pull_request` event, and an unfiltered `push` schedules the same commit again under another ref, which `concurrency` cannot collapse.
+    # Unfiltered by path so a conflict marker in README.md still meets the merge-marker scan below.
     branches: [main]
   pull_request:
   workflow_dispatch:
@@ -74,17 +69,7 @@ jobs:
           python-version: "3.15"
 
       - name: Check no tracked file carries a merge-conflict marker
-        # A conflict marker is text that looks like prose in a Markdown file, so
-        # only a mechanical check can see it. git grep reads the tracked files out
-        # of the working tree, which on a clean checkout is the repository as
-        # shipped, and -I keeps a binary from being reported as a match. The three
-        # markers are matched in the shapes git writes them: `<<<<<<< ` and `>>>>>>> `
-        # carry the label after seven characters, and the separator is exactly
-        # seven `=`; diff3's extra `||||||| base` line changes nothing, because
-        # the other three are still written. This job rather than the test one
-        # because this workflow's push trigger is deliberately unfiltered (see the
-        # push trigger's own comment), so it runs for a documentation-only commit
-        # that carries a marker as well as for a code change.
+        # In this job because its push trigger is unfiltered, so a documentation-only commit with a marker is still scanned. -I skips binaries; diff3's `|||||||` line is ignored because the other three markers are still written.
         run: |
           # git grep exits 1 for "no match" and above 1 for an error it could
           # not run, and a guard that reads its own error as a clean tree is
@@ -101,20 +86,11 @@ jobs:
           fi
 
       - name: Refuse a commit whose scope names a workflow outside the ci type
-        # A workflow's `name:` is a scope only with type `ci`, and prose no
-        # gate reads is a convention — a rule that exists only in prose is
-        # one nobody has to obey. In this job rather than a new one: a new
-        # job would be a new required status context, which means editing
-        # the ruleset. The action fetches main itself and judges the commits
-        # this head would add to it.
+        # In this job: a new job would be a new required status context, which means editing the ruleset.
         uses: Nitjsefnie-Actions/commit-scopes@8de5cf8631e2cbb0069ebf840918c07ff5f05f74 # v1.1.0
 
       - name: Install actionlint
-        # Downloaded and checksum-verified rather than piped from the
-        # install script: `curl | bash` would make this job trust whatever
-        # that URL serves at run time.
-        # The retries are curl's own flags, not claim's download.sh wrapper:
-        # the same policy in one line, with no second copy to keep in step.
+        # Checksum-verified download, not `curl | bash`, which would trust whatever the URL serves at run time. Retries are curl's own flags, so no second copy of claim's download.sh policy.
         run: |
           tarball="actionlint_${TYPE_RATCHET_ACTIONLINT_VERSION}_linux_amd64.tar.gz"
           curl --fail --silent --show-error --location \
@@ -128,9 +104,7 @@ jobs:
 
       - name: Install zizmor
         id: install_zizmor
-        # pip's own --retries (5xx transport failures) and a wheel-only
-        # install: no wrapper script to keep in step, and no source build of
-        # a hash-pinned tool from whatever sdist the index serves.
+        # Wheel-only, so a hash-pinned tool is never built from whatever sdist the index serves.
         run: >-
           python -m pip install --require-hashes --only-binary=:all:
           --retries 8 --timeout 60 -r requirements-zizmor.txt
@@ -184,9 +158,7 @@ jobs:
         # clean audit.
         if: ${{ !cancelled() && steps.install_zizmor.outcome == 'success' }}
         env:
-          # Enables the online audits (resolving action refs, checking for
-          # known-vulnerable action versions). Read-only, and this workflow
-          # declares contents: read.
+          # Enables the online audits (action ref resolution, known-vulnerable versions).
           GH_TOKEN: ${{ github.token }}
         # Exit 1 is zizmor's audit error, such as an online audit's failed
         # GitHub API call, and is retried; a finding exits 11-14 at once.
