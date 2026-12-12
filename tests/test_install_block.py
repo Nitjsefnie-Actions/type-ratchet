@@ -26,7 +26,6 @@ def install_block():
 
 
 def evaluate(expression, context):
-    """The GitHub expression subset the block uses: ==, !=, &&, ||, (), format()."""
     tokens = re.findall(r"'[^']*'|[=!]=|&&|\|\||[(),]|[\w.-]+",
                         expression.strip().removeprefix('${{').removesuffix('}}'))
     position = 0
@@ -100,7 +99,7 @@ def test_install_block_shape():
         'group': "types-${{ github.event_name == 'push' && github.sha || github.ref }}", 'cancel-in-progress': 'true'}
     checkout, action_step = job['steps']
     assert checkout['if'] == action_step['if'] == GATE
-    # Security invariant: no token stays in the checkout; the default ref is the measured one.
+    # No token stays in the checkout.
     assert checkout['with'] == {'persist-credentials': 'false'}
     assert action_step['uses'].startswith('Nitjsefnie-Actions/type-ratchet@')
     # Consistency with action.yml: every input shown at its default, and the key from the secret.

@@ -17,8 +17,7 @@ POSIX = pytest.mark.skipif(sys.platform == 'win32',
                            reason='the stand-in tools are POSIX scripts and the steps run in bash')
 INSTALL = ['-m', 'pip', 'install', '--require-hashes', '--only-binary=:all:',
            '--retries', '8', '--timeout', '60', '-r']
-# Each logs its argv and working directory. The python stand-in plays pip: it
-# installs the pyright stand-in when it installs requirements-lint.txt.
+# The python stand-in plays pip: it installs the pyright stand-in with requirements-lint.txt.
 STAND_IN_PYTHON = '''#!{python} -I
 import json, os, shutil, sys
 with open(os.environ['STAND_IN_LOG'], 'a') as log:
@@ -61,9 +60,7 @@ def commit(repo, message):
 
 @pytest.fixture
 def consumer(tmp_path):
-    """A detached checkout of main recording 3 errors, a bare origin, and the stand-in tools.
-
-    The stand-in pyright reports 1 error until a test writes another report."""
+    """Detached checkout recording 3 errors, a bare origin, and stand-in tools; pyright reports 1 error until a test writes another report."""
     origin = tmp_path / 'origin.git'
     subprocess.run(['git', 'init', '-q', '--bare', '-b', 'main', str(origin)], check=True)
     repo = tmp_path / 'checkout'
@@ -112,7 +109,6 @@ def base_env(repo, sha, **overrides):
 
 
 def resolve(expression, inputs, github):
-    """The expressions action.yml's env blocks use: an input, an input's presence, a context."""
     inner = expression.removeprefix('${{').removesuffix('}}').strip()
     name, presence = inner.removesuffix(" != ''"), inner.endswith(" != ''")
     if name.startswith('inputs.'):
@@ -122,7 +118,6 @@ def resolve(expression, inputs, github):
 
 
 def run_action(repo, sha, inputs=None, default='main', **overrides):
-    """Run action.yml's run steps in order as the runner would; return each step's result."""
     env = base_env(repo, sha, **overrides)
     github = {'github.event.repository.default_branch': default}
     outputs, results = {}, []
@@ -148,7 +143,6 @@ def run_action(repo, sha, inputs=None, default='main', **overrides):
 
 
 def measure(repo, sha='0' * 40, **overrides):
-    """run.py alone, with the measuring step's env as overrides give it."""
     env = base_env(repo, sha, **{'GITHUB_OUTPUT': str(repo.parent / 'output'), 'TYPE_RATCHET_PROJECT': '',
                                  'TYPE_RATCHET_PUSH_KEY_SET': 'false', 'TYPE_RATCHET_DEFAULT_BRANCH': 'main',
                                  **overrides})
@@ -295,7 +289,7 @@ def test_an_over_baseline_count_fails_and_a_raised_baseline_admits_it(consumer):
     result = measure(repo, GITHUB_EVENT_NAME='pull_request')
     assert result.returncode == 1
     assert result.stdout.endswith('type errors: 4 measured, 3 recorded: over baseline\n')
-    # A pull request's own tree may raise the recorded count, as in the copies.
+    # A pull request's own tree may raise the recorded count.
     (repo / 'pyright-baseline.json').write_text('{"error_count": 4}\n', encoding='utf-8')
     result = measure(repo, GITHUB_EVENT_NAME='pull_request')
     assert result.returncode == 0, result.stderr

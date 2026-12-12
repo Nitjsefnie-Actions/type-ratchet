@@ -1,21 +1,7 @@
 name: lint
 
-# The defect linters over every tracked Python file. `ruff check --select
-# E9,F63,F7,F82` (syntax errors, invalid comparisons, misplaced statements,
-# undefined names) covers only those classes, so these two answer what it
-# cannot:
-#
-#   pycodestyle — is this Python CONVENTIONAL? PEP 8's compile-time rules:
-#   indentation, whitespace, blank lines, trailing whitespace, imports on
-#   their own line. Its exit code is the verdict, never its score.
-#
-#   pylint — where are the DEFECTS? Unused imports/variables, undefined
-#   names, dangerous defaults, redefined names, bare excepts. The checked
-#   in .pylintrc turns the style categories off (disable=C, R, I) and
-#   names exactly the error/warning messages a real finding forced, with
-#   no category enable to undo them, so a red build is always a finding
-#   about correctness, never about taste.
-#
+# pycodestyle and pylint over every tracked Python file.
+# .pylintrc turns the style categories off (disable=C, R, I) and has no category enable, so a red build is always a correctness finding.
 # Both tools are hash-pinned in requirements-lint.txt, which Dependabot
 # watches for version bumps; a version inside a run: block is invisible
 # to it. Both gates read the tool's exit code: a perfect score can coexist
@@ -23,10 +9,7 @@ name: lint
 
 on:
   push:
-    # Default branch only: a pull-request head already gets one run from
-    # the `pull_request` event below, and an unfiltered `push` schedules
-    # the same commit a second time under a different ref, which the
-    # `concurrency` group cannot collapse.
+    # Default branch only: a pull-request head already runs on the `pull_request` event, and an unfiltered `push` schedules the same commit again under another ref, which `concurrency` cannot collapse.
     branches: [main]
   pull_request:
   workflow_dispatch:
@@ -70,7 +53,6 @@ jobs:
           --retries 8 --timeout 60 -r requirements-test.txt
 
       - name: pycodestyle
-        # `git ls-files` so the gates measure exactly the tracked Python.
         run: git ls-files "*.py" | xargs python -m pycodestyle
 
       - name: pylint

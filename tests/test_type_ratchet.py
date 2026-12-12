@@ -1,10 +1,4 @@
-"""The type-error ratchet is the gate on pyright's measured error count.
-
-The fixtures are JSON documents shaped like pyright's ``--outputjson``
-output; nothing here runs the real checker. The suite drives the module
-in-process; subprocess tests pin the ``__main__`` entry point mapping the
-verdict to the process exit status.
-"""
+"""Tests for type_ratchet on fixture documents shaped like pyright's --outputjson; the real checker never runs."""
 import contextlib
 import io
 import json
@@ -20,7 +14,6 @@ SCRIPT = ROOT / 'type_ratchet.py'
 
 
 def document(errors=0, warnings=0, informations=0):
-    """Return a pyright --outputjson-shaped document with fake findings."""
     diagnostics = []
     for severity, count in (('error', errors), ('warning', warnings),
                             ('information', informations)):
@@ -41,7 +34,6 @@ def baseline(path, count):
 
 
 def invoke(*arguments, report=None, stdin_text=None):
-    """Call the ratchet's main() in-process; return (exit code, stdout)."""
     argv = [str(argument) for argument in arguments]
     if report is not None:
         stdin_text = json.dumps(report)
@@ -163,8 +155,7 @@ def test_main_entry_point_maps_the_verdict_to_exit_status(tmp_path):
 
 
 def test_local_use_reads_the_working_directory_baseline_not_the_script_s(tmp_path):
-    # A decoy baseline beside the script would fail the report; the working
-    # directory's passes it.
+    # A decoy baseline beside the script would fail the report; the working directory's passes it.
     shipped = tmp_path / 'action'
     shipped.mkdir()
     shutil.copyfile(SCRIPT, shipped / 'type_ratchet.py')

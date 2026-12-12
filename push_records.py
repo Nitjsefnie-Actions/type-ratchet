@@ -19,7 +19,7 @@ HOST_KEYS = (
     'ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQCj7ndNxQowgcQnjshcLrqPEiiphnt+VTTvDP6mHBL9j1aNUkY4Ue1gvwnGLVlOhGeYrnZaMgRK6+PKCUXaDbC7qtbW8gIkhL7aGCsOr/C56SJMy/BCZfxd1nWzAOxSDPgVsmerOBYfNqltV9/hWCqBywINIR+5dIg6JTJ72pcEpEjcYgXkE2YEFXV1JHnsKgbLWNlhScqb2UmyRkQyytRLtL+38TGxkxCflmO+5Z8CSSNY7GidjMIZ7Q4zMjA2n1nGrlTDkzwDCsw+wqFPGQA179cnfGWOWRVruj16z6XyvxvjJwbz0wQZ75XK5tKSb7FNyeIEs4TT4jk+S4dhPeAUC5y+bDYirYgM4GC7uEnztnZyaVWQ7B381AK4Qdrwt51ZqExKbQpTUNn+EjqoTwvqNj4kqx5QUCI0ThS/YkOxJCXmPUWZbhjpCg56i+2aB6CmK2JGhn57K5mj0MNdBXA4/WnwH6XoPWJzK5Nyu2zB3nAZp+S5hpQs+p1vN1/wsjk=',  # noqa: E501
 )
 BASELINE = 'pyright-baseline.json'
-# The records files a moved tip may carry without dropping the run.
+# Files a moved tip may change without dropping the run.
 RECORDS = frozenset((BASELINE, '.github/ci-thresholds.json', '.github/test-times.json',
                      '.github/comment-share.json', '.github/size-baseline.json'))
 KEY_SHAPE = re.compile(r'-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----\n.+\n-----END [A-Z0-9 ]*PRIVATE KEY-----', re.S)
@@ -30,7 +30,7 @@ BOT = {f'GIT_{role}_{field}': value for role in ('AUTHOR', 'COMMITTER')
 
 
 class Drop(Exception):
-    """A tip that moved under the measurement, left to the next push's run."""
+    """A tip that moved under the measurement."""
 
 
 def git(repo: Path, *args: str, env: dict[str, str] | None = None, check: bool = True,
@@ -52,13 +52,11 @@ def open_probe(root: Path, probe: Path, sha: str) -> None:
     (probe / 'objects' / 'info' / 'alternates').write_text(f'{path("objects")}\n', newline='\n')
     if path('shallow').is_file():
         shutil.copyfile(path('shallow'), probe / 'shallow')
-    # A ref at sha lets the fetch negotiate from it rather than take the tip's whole
-    # history; it changes only the transfer, so no test fails without it.
+    # A ref at sha lets the fetch negotiate from it instead of taking the tip's whole history; no test fails without it.
     git(probe, 'update-ref', 'refs/heads/github-sha', sha)
 
 
 def read_tip(probe: Path, remote: str, branch: str, sha: str, env: dict[str, str]) -> tuple[str, bool]:
-    """The branch's tip and whether it contains sha."""
     git(probe, 'fetch', '-q', remote, f'refs/heads/{branch}', env=env)
     tip = text(probe, 'rev-parse', 'FETCH_HEAD')
     ancestry = git(probe, 'merge-base', '--is-ancestor', sha, tip, check=False)
@@ -69,7 +67,6 @@ def read_tip(probe: Path, remote: str, branch: str, sha: str, env: dict[str, str
 
 def merge_onto_tip(probe: Path, sha: str, tip: str, contained: bool, branch: str,
                    lowered: bytes) -> tuple[bytes, bytes]:
-    """The tip's baseline and the lowered one three-way merged onto it, or Drop."""
     if not contained:
         raise Drop(f'{branch} at {tip} does not contain {sha}, so the baseline at the measured '
                    'commit could not be read for a three-way merge.')
@@ -96,7 +93,7 @@ def merge_onto_tip(probe: Path, sha: str, tip: str, contained: bool, branch: str
 
 
 def records_commit(probe: Path, parent: str, content: bytes) -> str:
-    """A commit on parent that changes the baseline alone, keeping its mode, built without hooks."""
+    """Plumbing commit, so no hook runs."""
     blob = text(probe, 'hash-object', '-w', '--no-filters', '--stdin', data=content)
     mode = '100755' if text(probe, 'ls-tree', parent, '--', BASELINE).split()[:1] == ['100755'] else '100644'
     with tempfile.TemporaryDirectory() as directory:

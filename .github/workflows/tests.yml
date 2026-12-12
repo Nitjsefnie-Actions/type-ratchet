@@ -1,13 +1,8 @@
 name: tests
 
-# Paths, subprocesses and Unicode cross OS boundaries, so every supported
-# Python version runs the same real suites on each OS.
 on:
   push:
-    # Default branch only: a pull-request head already gets one run from
-    # the `pull_request` event below, and an unfiltered `push` schedules
-    # the same commit a second time under a different ref, which the
-    # `concurrency` group cannot collapse.
+    # Default branch only: a pull-request head already runs on the `pull_request` event, and an unfiltered `push` schedules the same commit again under another ref, which `concurrency` cannot collapse.
     branches: [main]
   pull_request:
   workflow_dispatch:
@@ -49,7 +44,6 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # The tests never push; keep credentials out of the checkout.
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
@@ -65,10 +59,8 @@ jobs:
           runner: pytest
           tests: tests/**/test_*.py
           times: .github/test-times.json
-          # The cell .github/ci-thresholds.json records.
           cell: ${{ matrix.os }}-py${{ matrix.python }}
           shard: ${{ matrix.shard }}
-          # The root modules; .coveragerc omits tests/.
           source: .
       - name: Lint Python
         run: python -m ruff check --select E9,F63,F7,F82 .
