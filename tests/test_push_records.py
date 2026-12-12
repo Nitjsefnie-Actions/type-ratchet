@@ -19,7 +19,8 @@ KEY = '-----BEGIN OPENSSH PRIVATE KEY-----\nAAAAtestkey\n-----END OPENSSH PRIVAT
 BOT = 'github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>'
 BASELINE = 'pyright-baseline.json'
 LOWERED = b'{\n  "error_count": 1\n}\n'
-# Serves git@github.com:owner/consumer.git from the bare origin. FAKE_SSH_REFUSE_READ refuses reads always or after the first push; FAKE_SSH_MOVE_ON_PUSH moves main first, as a racing push would.
+# Serves git@github.com:owner/consumer.git from the bare origin. FAKE_SSH_REFUSE_READ refuses reads always or after the
+# first push; FAKE_SSH_MOVE_ON_PUSH moves main first, as a racing push would.
 FAKE_SSH = '''#!{python} -I
 import json, os, shlex, stat, subprocess, sys
 args = sys.argv[1:]
@@ -47,7 +48,8 @@ if verb == 'git-receive-pack' and os.environ.get('FAKE_SSH_MOVE_ON_PUSH'):
     run('update-ref', 'refs/heads/main', moved)
 sys.exit(subprocess.call(['git', verb.removeprefix('git-'), repo]))
 '''
-# FAKE_GIT_FAIL names the one call to fail (its first two words). A network call whose ssh is not the fake never runs, so no test reaches a real host.
+# FAKE_GIT_FAIL names the one call to fail (its first two words). A network call whose ssh is not the fake never runs,
+# so no test reaches a real host.
 FAKE_GIT = '''#!{python} -I
 import json, os, shlex, sys
 command = os.environ.get('GIT_SSH_COMMAND', '')

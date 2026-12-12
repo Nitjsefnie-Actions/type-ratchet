@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Gate pyright's error count against pyright-baseline.json: exit 1 over, 2 invalid input; --tighten exits 0 lowered, 3 unchanged."""
+"""Gate pyright's error count against pyright-baseline.json: exit 1 over, 2 invalid input; --tighten exits 0 lowered, 3
+unchanged."""
 import argparse
 import json
 import sys
