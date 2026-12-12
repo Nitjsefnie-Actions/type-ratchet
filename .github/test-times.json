@@ -48,7 +48,8 @@
         4.95
       ],
       "tests/test_push_records.py": [
-        110.98
+        110.98,
+        76.24
       ],
       "tests/test_type_ratchet.py": [
         0.88
