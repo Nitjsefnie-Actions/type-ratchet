@@ -105,7 +105,8 @@
       ],
       "tests/test_type_ratchet.py": [
         2.43,
-        7.51
+        7.51,
+        1.29
       ]
     }
   }
