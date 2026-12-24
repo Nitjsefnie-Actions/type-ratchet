@@ -78,7 +78,8 @@
       "tests/test_action.py": [
         19.57,
         14.43,
-        25.19
+        25.19,
+        39.09
       ],
       "tests/test_install_block.py": [
         0.06
