@@ -4,11 +4,13 @@
     "ubuntu-latest-py3.14": {
       "tests/test_action.py": [
         93.41,
-        24.16
+        24.16,
+        36.07
       ],
       "tests/test_install_block.py": [
         12.47,
-        3.63
+        3.63,
+        3.91
       ],
       "tests/test_push_records.py": [
         226.91,
@@ -23,19 +25,23 @@
     "ubuntu-latest-py3.15": {
       "tests/test_action.py": [
         67.26,
-        28.23
+        28.23,
+        28.94
       ],
       "tests/test_install_block.py": [
         15.05,
-        3.94
+        3.94,
+        3.72
       ],
       "tests/test_push_records.py": [
         284.89,
-        88.53
+        88.53,
+        104.69
       ],
       "tests/test_type_ratchet.py": [
         3.44,
-        0.97
+        0.97,
+        0.96
       ]
     },
     "macos-latest-py3.14": {
@@ -107,7 +113,8 @@
       "tests/test_type_ratchet.py": [
         2.43,
         7.51,
-        1.29
+        1.29,
+        1.34
       ]
     }
   }
