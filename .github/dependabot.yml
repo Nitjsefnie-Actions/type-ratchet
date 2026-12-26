@@ -36,3 +36,11 @@ updates:
     commit-message:
       prefix: build
       include: scope
+    groups:
+      pip:
+        patterns:
+          - "*"
+      pip-security:
+        applies-to: security-updates
+        patterns:
+          - "*"
