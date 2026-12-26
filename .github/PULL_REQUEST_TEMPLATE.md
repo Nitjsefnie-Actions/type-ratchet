@@ -35,8 +35,8 @@ Fixes #
      and say why when a gate was skipped. Add boxes for any other gate you ran;
      at most one sentence per box. If nothing was run, say so and why. -->
 
-- [ ] tests: the suite (`python -m pytest`) through test-ratchet, against the coverage floor
-- [ ] lint: freshness, ruff, pycodestyle and pylint
+- [ ] tests: the suite (`python -m pytest`) through test-ratchet, against the coverage floor, and ruff
+- [ ] lint: freshness, pycodestyle and pylint
 - [ ] types: the pyright error-count ratchet
 - [ ] actionlint: conflict markers, commit scopes, README pin, actionlint and zizmor
 - [ ] secrets: gitleaks through secret-scan
