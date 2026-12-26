@@ -54,11 +54,13 @@
       ],
       "tests/test_install_block.py": [
         6.62,
-        4.95
+        4.95,
+        3.96
       ],
       "tests/test_push_records.py": [
         110.98,
-        76.24
+        76.24,
+        117.07
       ],
       "tests/test_type_ratchet.py": [
         0.88
@@ -91,7 +93,8 @@
         25.19,
         39.09,
         32.2,
-        18.87
+        18.87,
+        15.96
       ],
       "tests/test_install_block.py": [
         0.06
