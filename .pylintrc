@@ -14,8 +14,9 @@
 # trail while suppressing nothing here; no entry below is dead.
 
 [MESSAGES CONTROL]
-# redefined-outer-name — a pytest fixture is requested by naming it as a
-#   test's parameter, which shadows the fixture function of that name.
+# redefined-outer-name — a parameter shadows a module-level function: a
+#   pytest fixture is requested by naming it as a test's parameter, and a
+#   helper's `context` argument is named for what it holds.
 #
 # unbalanced-tuple-unpacking — `[(_, result)] = run_action(...)` asserts
 #   that exactly one step ran; pylint infers the list's length from its
