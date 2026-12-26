@@ -1,5 +1,6 @@
 *
 !.gitignore
+!.gitleaks.toml
 
 !CODE_OF_CONDUCT.md
 !LICENSE
