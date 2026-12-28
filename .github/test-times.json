@@ -79,7 +79,8 @@
       "tests/test_install_block.py": [
         5.12,
         6.89,
-        3.77
+        3.77,
+        7.35
       ],
       "tests/test_push_records.py": [
         96.04,
