@@ -40,7 +40,8 @@
         284.89,
         88.53,
         104.69,
-        76.61
+        76.61,
+        70.18
       ],
       "tests/test_type_ratchet.py": [
         3.44,
@@ -64,7 +65,8 @@
         110.98,
         76.24,
         117.07,
-        80.86
+        80.86,
+        70.35
       ],
       "tests/test_type_ratchet.py": [
         0.88
@@ -85,7 +87,8 @@
       "tests/test_push_records.py": [
         96.04,
         136.69,
-        79.57
+        79.57,
+        70.39
       ],
       "tests/test_type_ratchet.py": [
         0.9
