@@ -29,7 +29,7 @@ jobs:
         with:
           tests: tests/**/test_*.py
           times: .github/test-times.json
-          shards: 2
+          shards: 1
 
   test:
     needs: plan
