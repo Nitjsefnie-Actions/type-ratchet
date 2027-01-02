@@ -55,7 +55,8 @@
       "tests/test_action.py": [
         51.39,
         28.81,
-        56.0
+        56.0,
+        31.29
       ],
       "tests/test_install_block.py": [
         6.62,
@@ -84,14 +85,16 @@
         5.12,
         6.89,
         3.77,
-        7.35
+        7.35,
+        4.33
       ],
       "tests/test_push_records.py": [
         96.04,
         136.69,
         79.57,
         70.39,
-        110.32
+        110.32,
+        129.12
       ],
       "tests/test_type_ratchet.py": [
         0.9
@@ -128,7 +131,8 @@
         23.05,
         26.17,
         25.97,
-        9.44
+        9.44,
+        9.66
       ],
       "tests/test_install_block.py": [
         0.05
